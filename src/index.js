@@ -28,7 +28,8 @@ class Walker extends Readable {
     this.root = path.resolve(dir)
     this.paths = [this.root]
     this.options = options
-    if (options.depthLimit > -1) { this.rootDepth = this.root.split(path.sep).length + 1 }
+    // Root paths end in a separator, which must not count as an extra level.
+    if (options.depthLimit > -1) { this.rootDepth = this.root.split(path.sep).filter(Boolean).length + 1 }
     this.fs = options.fs || fs
   }
 
@@ -43,7 +44,7 @@ class Walker extends Readable {
       if (err) { return this.emit('error', err, item) }
 
       if (!stats.isDirectory() || (this.rootDepth &&
-        pathItem.split(path.sep).length - this.rootDepth >= this.options.depthLimit)) {
+        pathItem.split(path.sep).filter(Boolean).length - this.rootDepth >= this.options.depthLimit)) {
         return this.push(item)
       }
 
